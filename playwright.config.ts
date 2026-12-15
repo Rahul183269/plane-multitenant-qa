@@ -1,15 +1,14 @@
 
 import { defineConfig, devices } from '@playwright/test';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 export default defineConfig({
   testDir: './tests',
-
   fullyParallel: true,
-
   forbidOnly: !!process.env.CI,
-
   retries: process.env.CI ? 2 : 0,
-
   workers: process.env.CI ? 1 : undefined,
 
   reporter: [
@@ -25,12 +24,24 @@ export default defineConfig({
   },
 
   projects: [
-  {
-    name: 'msedge',
-    use: {
-      ...devices['Desktop Chrome'],
-      channel: 'msedge'
+    {
+      name: 'setup',
+      testMatch: /auth\.setup\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'msedge',
+        headless: false
+      }
+    },
+    {
+      name: 'msedge',
+      testIgnore: /auth\.setup\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'msedge',
+        storageState: 'auth/plane-auth.json'
+      },
+      
     }
-  }
-]
+  ]
 });

@@ -1,10 +1,14 @@
-
 import { test, expect } from '@playwright/test';
+import { ProjectPage } from '../pages/ProjectPage';
 
-test('Edge browser launch smoke test', async ({ page }) => {
-  await page.goto('about:blank');
+test('Plane project loads using Page Object Model', async ({ page }) => {
+  const projectPage = new ProjectPage(page);
 
-  await expect(page).toHaveURL('about:blank');
+  await projectPage.open();
+  await projectPage.verifyProjectLoaded();
 
-  console.log('Microsoft Edge launched successfully!');
+  await expect(projectPage.projectTitle).toBeVisible();
+  await expect(projectPage.workItemsTab).toBeVisible();
+
+  console.log('Project page loaded successfully.');
 });
