@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures/auth.fixture';
 import { ProjectPage } from '../pages/ProjectPage';
 
-test('Plane project loads using Page Object Model', async ({ page }) => {
+test('Plane project loads using authenticated fixture', async ({ page, authenticatedPage }) => {
   const projectPage = new ProjectPage(page);
 
   await projectPage.open();
@@ -10,5 +10,5 @@ test('Plane project loads using Page Object Model', async ({ page }) => {
   await expect(projectPage.projectTitle).toBeVisible();
   await expect(projectPage.workItemsTab).toBeVisible();
 
-  console.log('Project page loaded successfully.');
+  console.log('Authenticated project page loaded successfully.');
 });
