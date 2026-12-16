@@ -42,7 +42,10 @@ export default defineConfig({
         /work-items-api\.spec\.ts/,
         /tenancy-isolation\.spec\.ts/,
         /rbac-permissions\.spec\.ts/,
-        /rbac-negative\.spec\.ts/
+        /rbac-negative\.spec\.ts/,
+        /project-membership-lookup\.spec\.ts/,
+        /member-management-rbac\.spec\.ts/,
+        /cross-workspace-security\.spec\.ts/
       ],
       use: {
         ...devices['Desktop Chrome'],
@@ -60,7 +63,9 @@ export default defineConfig({
         /rbac-permissions\.spec\.ts/,
         /rbac-negative\.spec\.ts/,
         /project-membership-lookup\.spec\.ts/,
-        /member-management-rbac\.spec\.ts/
+        /member-management-rbac\.spec\.ts/,
+        /cross-workspace-security\.spec\.ts/,
+        /workspace-b-diagnostic\.spec\.ts/
       ],
       use: {
         baseURL: 'https://api.plane.so'

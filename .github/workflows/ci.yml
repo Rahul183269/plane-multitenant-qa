@@ -19,6 +19,10 @@ jobs:
       PLANE_PROJECT_ID: dd6c761b-8a7b-4100-a7c5-d90939320dc4
       PLANE_API_KEY: ${{ secrets.PLANE_API_KEY }}
       PLANE_MEMBER_API_KEY: ${{ secrets.PLANE_MEMBER_API_KEY }}
+      PLANE_B_OWNER_API_KEY: ${{ secrets.PLANE_B_OWNER_API_KEY }}
+      PLANE_GUEST_API_KEY: ${{ secrets.PLANE_GUEST_API_KEY }}
+      PLANE_B_WORKSPACE_SLUG: qa-tenant-beta
+      PLANE_B_PROJECT_ID: 776e02a1-5965-469c-9492-a90985bf3cf6
 
     steps:
       - name: Checkout repository
