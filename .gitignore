@@ -21,3 +21,4 @@ Thumbs.db
 
 # Authentication state - never commit
 auth/
+save-member-auth.ts
