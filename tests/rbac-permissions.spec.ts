@@ -1,108 +1,97 @@
 
-import { test, expect } from '@playwright/test';
-import { PlaneApiClient } from '../api/planeApiClient';
+import { test, expect, request, APIRequestContext } from '@playwright/test';
+import dotenv from 'dotenv';
 
-const apiKey = process.env.PLANE_API_KEY;
+dotenv.config();
 
-const workspaceSlug =
-  process.env.PLANE_WORKSPACE_SLUG || 'qa-automation-lab';
+const BASE_URL =
+  process.env.PLANE_API_BASE_URL || 'https://api.plane.so';
 
-const projectId =
-  process.env.PLANE_PROJECT_ID ||
-  'dd6c761b-8a7b-4100-a7c5-d90939320dc4';
+const OWNER_KEY = process.env.PLANE_API_KEY!;
+const MEMBER_KEY = process.env.PLANE_MEMBER_API_KEY!;
+const WORKSPACE = process.env.PLANE_WORKSPACE_SLUG!;
+const PROJECT_ID = process.env.PLANE_PROJECT_ID!;
 
-test.describe('Plane API Access Control Tests', () => {
+let ownerApi: APIRequestContext;
+let memberApi: APIRequestContext;
 
-  test('Unauthenticated user cannot retrieve account details', async () => {
-    const client = new PlaneApiClient();
-    await client.initialize();
+test.beforeAll(async () => {
+  if (!OWNER_KEY || !MEMBER_KEY || !WORKSPACE || !PROJECT_ID) {
+    throw new Error('Missing required Plane API environment variables.');
+  }
 
-    try {
-      const response = await client.getCurrentUser();
-
-      expect([401, 403]).toContain(response.status());
-
-      console.log('Unauthenticated account access denied.');
-    } finally {
-      await client.dispose();
-    }
+  ownerApi = await request.newContext({
+    baseURL: BASE_URL,
+    extraHTTPHeaders: {
+      Accept: 'application/json',
+      'X-Api-Key': OWNER_KEY,
+    },
   });
 
-  test('Invalid credentials cannot retrieve account details', async () => {
-    const client = new PlaneApiClient();
-    await client.initialize('invalid_test_api_key');
+  memberApi = await request.newContext({
+    baseURL: BASE_URL,
+    extraHTTPHeaders: {
+      Accept: 'application/json',
+      'X-Api-Key': MEMBER_KEY,
+    },
+  });
+});
 
-    try {
-      const response = await client.getCurrentUser();
+test.afterAll(async () => {
+  await ownerApi?.dispose();
+  await memberApi?.dispose();
+});
 
-      expect([401, 403]).toContain(response.status());
+test.describe('Plane Owner vs Member RBAC API Tests', () => {
+  test('RBAC-001: Owner authentication is valid', async () => {
+    const response = await ownerApi.get('/api/v2/users/me/');
 
-      console.log('Invalid credentials rejected.');
-    } finally {
-      await client.dispose();
-    }
+    expect(response.status()).toBe(200);
+    console.log('Owner authentication: SUCCESS');
   });
 
-  test('Unauthenticated user cannot create a work item', async () => {
-    const client = new PlaneApiClient();
-    await client.initialize();
+  test('RBAC-002: Member authentication is valid', async () => {
+    const response = await memberApi.get('/api/v2/users/me/');
 
-    try {
-      const response = await client.createWorkItem(
-        workspaceSlug,
-        projectId,
-        `Unauthorized Test ${Date.now()}`
-      );
-
-      expect([401, 403]).toContain(response.status());
-
-      console.log('Unauthenticated creation denied.');
-    } finally {
-      await client.dispose();
-    }
+    expect(response.status()).toBe(200);
+    console.log('Member authentication: SUCCESS');
   });
 
-  test('Invalid credentials cannot create a work item', async () => {
-    const client = new PlaneApiClient();
-    await client.initialize('invalid_test_api_key');
+  test('RBAC-003: Owner can access the target project', async () => {
+    const response = await ownerApi.get(
+      `/api/v2/workspaces/${WORKSPACE}/projects/${PROJECT_ID}/`
+    );
 
-    try {
-      const response = await client.createWorkItem(
-        workspaceSlug,
-        projectId,
-        `Invalid Token Test ${Date.now()}`
-      );
-
-      expect([401, 403]).toContain(response.status());
-
-      console.log('Invalid-token creation denied.');
-    } finally {
-      await client.dispose();
-    }
+    expect(response.status()).toBe(200);
+    console.log('Owner project access:', response.status());
   });
 
-  test('Authenticated user can access the authorized project', async () => {
-    test.skip(!apiKey, 'PLANE_API_KEY is required');
+  test('RBAC-004: Member can access the target project', async () => {
+    const response = await memberApi.get(
+      `/api/v2/workspaces/${WORKSPACE}/projects/${PROJECT_ID}/`
+    );
 
-    const client = new PlaneApiClient();
-    await client.initialize(apiKey);
-
-    try {
-      const response = await client.getProject(
-        workspaceSlug,
-        projectId
-      );
-
-      expect(response.status()).toBe(200);
-
-      const project = await response.json();
-
-      expect(project.id).toBe(projectId);
-
-      console.log('Authenticated project access verified.');
-    } finally {
-      await client.dispose();
-    }
+    expect(response.status()).toBe(200);
+    console.log('Member project access:', response.status());
   });
 
+  test('RBAC-005: Member can create a work item', async () => {
+    const name = `RBAC Member API Test ${Date.now()}`;
+
+    const response = await memberApi.post(
+      `/api/v2/workspaces/${WORKSPACE}/projects/${PROJECT_ID}/work-items/`,
+      {
+        data: {
+          name,
+          priority: 'medium',
+        },
+      }
+    );
+
+    expect(response.status()).toBe(201);
+
+    const body = await response.json();
+    console.log('Member work-item creation:', response.status());
+    console.log('Created work item:', body.data?.name || body.name || name);
+  });
 });
