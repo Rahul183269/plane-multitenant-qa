@@ -58,7 +58,9 @@ export default defineConfig({
         /work-items-api\.spec\.ts/,
         /tenancy-isolation\.spec\.ts/,
         /rbac-permissions\.spec\.ts/,
-        /rbac-negative\.spec\.ts/
+        /rbac-negative\.spec\.ts/,
+        /project-membership-lookup\.spec\.ts/,
+        /member-management-rbac\.spec\.ts/
       ],
       use: {
         baseURL: 'https://api.plane.so'
