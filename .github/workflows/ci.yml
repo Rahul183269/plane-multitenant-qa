@@ -1,0 +1,57 @@
+
+name: Plane SaaS QA Automation CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  api-tests:
+    name: API Security and Regression Tests
+    runs-on: ubuntu-latest
+
+    env:
+      CI: true
+      PLANE_API_BASE_URL: https://api.plane.so
+      PLANE_WORKSPACE_SLUG: qa-automation-lab
+      PLANE_PROJECT_ID: dd6c761b-8a7b-4100-a7c5-d90939320dc4
+      PLANE_API_KEY: ${{ secrets.PLANE_API_KEY }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate TypeScript
+        run: npx tsc --noEmit
+
+      - name: Run API authentication tests
+        run: npx playwright test tests/api-security.spec.ts
+
+      - name: Run work-item API tests
+        run: npx playwright test tests/work-items-api.spec.ts
+
+      - name: Run resource isolation tests
+        run: npx playwright test tests/tenancy-isolation.spec.ts
+
+      - name: Run access control tests
+        run: npx playwright test tests/rbac-permissions.spec.ts
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-api-test-report
+          path: reports/html/
+          retention-days: 14
