@@ -41,7 +41,8 @@ export default defineConfig({
         /api-security\.spec\.ts/,
         /work-items-api\.spec\.ts/,
         /tenancy-isolation\.spec\.ts/,
-        /rbac-permissions\.spec\.ts/
+        /rbac-permissions\.spec\.ts/,
+        /rbac-negative\.spec\.ts/
       ],
       use: {
         ...devices['Desktop Chrome'],
@@ -56,7 +57,8 @@ export default defineConfig({
         /api-security\.spec\.ts/,
         /work-items-api\.spec\.ts/,
         /tenancy-isolation\.spec\.ts/,
-        /rbac-permissions\.spec\.ts/
+        /rbac-permissions\.spec\.ts/,
+        /rbac-negative\.spec\.ts/
       ],
       use: {
         baseURL: 'https://api.plane.so'
