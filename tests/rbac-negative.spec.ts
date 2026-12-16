@@ -1,30 +1,33 @@
 
-import {
-  test,
-  expect,
-  request,
-  APIRequestContext,
-} from '@playwright/test';
+import { test, expect, request, APIRequestContext } from '@playwright/test';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
-const BASE_URL =
-  process.env.PLANE_API_BASE_URL || 'https://api.plane.so';
+function requiredEnv(name: string): string {
+  const value = process.env[name]?.trim();
 
-const OWNER_KEY = process.env.PLANE_API_KEY!;
-const MEMBER_KEY = process.env.PLANE_MEMBER_API_KEY!;
-const WORKSPACE = process.env.PLANE_WORKSPACE_SLUG!;
-const PROJECT_ID = process.env.PLANE_PROJECT_ID!;
+  if (!value) {
+    throw new Error(`${name} is missing or empty.`);
+  }
+
+  if (/[\u0000-\u001F\u007F]/.test(value)) {
+    throw new Error(`${name} contains invalid control characters. Check the GitHub Actions secret.`);
+  }
+
+  return value;
+}
+
+const BASE_URL = process.env.PLANE_API_BASE_URL?.trim() || 'https://api.plane.so';
+const OWNER_KEY = requiredEnv('PLANE_API_KEY');
+const MEMBER_KEY = requiredEnv('PLANE_MEMBER_API_KEY');
+const WORKSPACE = requiredEnv('PLANE_WORKSPACE_SLUG');
+const PROJECT_ID = requiredEnv('PLANE_PROJECT_ID');
 
 let ownerApi: APIRequestContext;
 let memberApi: APIRequestContext;
 
 test.beforeAll(async () => {
-  if (!OWNER_KEY || !MEMBER_KEY || !WORKSPACE || !PROJECT_ID) {
-    throw new Error('Missing required Plane API environment variables.');
-  }
-
   ownerApi = await request.newContext({
     baseURL: BASE_URL,
     extraHTTPHeaders: {
@@ -47,19 +50,13 @@ test.afterAll(async () => {
   await memberApi?.dispose();
 });
 
-const projectUrl =
-  `/api/v2/workspaces/${WORKSPACE}/projects/${PROJECT_ID}/`;
-
-const permissionsUrl =
-  `${projectUrl}permissions/me/`;
-
-const grantsUrl =
-  `/api/v2/workspaces/${WORKSPACE}/permissions/grants/`;
+const projectUrl = `/api/v2/workspaces/${WORKSPACE}/projects/${PROJECT_ID}/`;
+const permissionsUrl = `${projectUrl}permissions/me/`;
+const grantsUrl = `/api/v2/workspaces/${WORKSPACE}/permissions/grants/`;
 
 test.describe('Plane Negative RBAC Validation', () => {
   test('RBAC-006: Owner has admin project relation', async () => {
     const response = await ownerApi.get(permissionsUrl);
-
     expect(response.status()).toBe(200);
 
     const body = await response.json();
@@ -74,7 +71,6 @@ test.describe('Plane Negative RBAC Validation', () => {
 
   test('RBAC-007: Member has contributor project relation', async () => {
     const response = await memberApi.get(permissionsUrl);
-
     expect(response.status()).toBe(200);
 
     const body = await response.json();
@@ -114,43 +110,33 @@ test.describe('Plane Negative RBAC Validation', () => {
 
   test('RBAC-010: Owner can update project with unchanged name', async () => {
     const getResponse = await ownerApi.get(projectUrl);
-
     expect(getResponse.status()).toBe(200);
 
     const project = await getResponse.json();
     const projectName = project.name ?? project.data?.name;
-
     expect(projectName).toBeTruthy();
 
     const updateResponse = await ownerApi.patch(projectUrl, {
-      data: {
-        name: projectName,
-      },
+      data: { name: projectName },
     });
 
     console.log('Owner project update:', updateResponse.status());
-
     expect(updateResponse.status()).toBe(200);
   });
 
   test('RBAC-011: Member cannot update project settings', async () => {
     const getResponse = await memberApi.get(projectUrl);
-
     expect(getResponse.status()).toBe(200);
 
     const project = await getResponse.json();
     const projectName = project.name ?? project.data?.name;
-
     expect(projectName).toBeTruthy();
 
     const updateResponse = await memberApi.patch(projectUrl, {
-      data: {
-        name: projectName,
-      },
+      data: { name: projectName },
     });
 
     console.log('Member project update:', updateResponse.status());
-
     expect(updateResponse.status()).toBe(403);
   });
 });

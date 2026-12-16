@@ -9,11 +9,21 @@ export class PlaneApiClient {
   private context!: APIRequestContext;
 
   async initialize(apiKey?: string): Promise<void> {
+    const cleanApiKey = apiKey?.trim();
+
+    if (apiKey && !cleanApiKey) {
+      throw new Error('Plane API key is empty.');
+    }
+
+    if (cleanApiKey && /[\u0000-\u001F\u007F]/.test(cleanApiKey)) {
+      throw new Error('Plane API key contains invalid control characters.');
+    }
+
     this.context = await request.newContext({
-      baseURL: process.env.PLANE_API_BASE_URL || 'https://api.plane.so',
+      baseURL: process.env.PLANE_API_BASE_URL?.trim() || 'https://api.plane.so',
       extraHTTPHeaders: {
         Accept: 'application/json',
-        ...(apiKey ? { 'X-Api-Key': apiKey } : {}),
+        ...(cleanApiKey ? { 'X-Api-Key': cleanApiKey } : {}),
       },
     });
   }
@@ -80,6 +90,6 @@ export class PlaneApiClient {
   }
 
   async dispose(): Promise<void> {
-    await this.context.dispose();
+    await this.context?.dispose();
   }
 }
