@@ -1,7 +1,8 @@
 # Plane SaaS Multi-Workspace QA Automation Framework
 
-![Playwright](https://img.shields.io/badge/Playwright-1.66-45ba4b)
-![TypeScript](https://img.shields.io/badge/TypeScript-7.0-blue)
+![CI](https://github.com/Rahul183269/plane-multitenant-qa/actions/workflows/ci.yml/badge.svg)
+![Playwright](https://img.shields.io/badge/Playwright-1.66.0-45ba4b)
+![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-blue)
 ![API Testing](https://img.shields.io/badge/API-REST-orange)
 ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-success)
 
