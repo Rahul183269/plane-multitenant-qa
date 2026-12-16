@@ -30,18 +30,37 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         channel: 'msedge',
-        headless: false
+        headless: true
       }
     },
+
     {
       name: 'msedge',
-      testIgnore: /auth\.setup\.spec\.ts/,
+      testIgnore: [
+        /auth\.setup\.spec\.ts/,
+        /api-security\.spec\.ts/,
+        /work-items-api\.spec\.ts/,
+        /tenancy-isolation\.spec\.ts/,
+        /rbac-permissions\.spec\.ts/
+      ],
       use: {
         ...devices['Desktop Chrome'],
         channel: 'msedge',
         storageState: 'auth/plane-auth.json'
-      },
-      
+      }
+    },
+
+    {
+      name: 'api',
+      testMatch: [
+        /api-security\.spec\.ts/,
+        /work-items-api\.spec\.ts/,
+        /tenancy-isolation\.spec\.ts/,
+        /rbac-permissions\.spec\.ts/
+      ],
+      use: {
+        baseURL: 'https://api.plane.so'
+      }
     }
   ]
 });

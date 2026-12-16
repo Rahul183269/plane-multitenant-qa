@@ -36,17 +36,8 @@ jobs:
       - name: Validate TypeScript
         run: npx tsc --noEmit
 
-      - name: Run API authentication tests
-        run: npx playwright test tests/api-security.spec.ts
-
-      - name: Run work-item API tests
-        run: npx playwright test tests/work-items-api.spec.ts
-
-      - name: Run resource isolation tests
-        run: npx playwright test tests/tenancy-isolation.spec.ts
-
-      - name: Run access control tests
-        run: npx playwright test tests/rbac-permissions.spec.ts
+      - name: Run API test suite
+        run: npx playwright test --project=api
 
       - name: Upload HTML report
         if: always()
