@@ -1,24 +1,22 @@
-# Plane SaaS QA Automation Framework
+# Plane SaaS Multi-Workspace QA Automation Framework
 
 ![Playwright](https://img.shields.io/badge/Playwright-1.66-45ba4b)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7.0-blue)
 ![API Testing](https://img.shields.io/badge/API-REST-orange)
 ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-success)
 
-A SaaS QA automation framework built using Playwright and TypeScript to test [Plane](https://plane.so), a project management SaaS application.
-
-The framework focuses on API authentication, work-item CRUD operations, resource access validation, role-based access control (RBAC), negative authorization testing, and automated CI execution.
+A multi-workspace SaaS QA automation framework built with Playwright and TypeScript to validate authentication, REST API behavior, role-based access control, resource authorization, and cross-workspace security in Plane.
 
 ## Project Objectives
 
 - Automate REST API testing using Playwright.
 - Validate authenticated and unauthenticated API access.
-- Verify work-item creation, retrieval, listing, and updates.
-- Validate Owner and Contributor permission differences.
-- Test unauthorized operations and invalid resource access.
-- Verify project membership and effective permissions.
-- Integrate automated tests with GitHub Actions.
-- Generate Playwright HTML test reports.
+- Verify work-item CRUD operations.
+- Test Owner, Contributor, and Guest access behavior.
+- Validate project membership permissions.
+- Test cross-workspace resource access restrictions.
+- Integrate automated regression tests with GitHub Actions.
+- Generate Playwright HTML reports.
 
 ## Technology Stack
 
@@ -27,10 +25,23 @@ The framework focuses on API authentication, work-item CRUD operations, resource
 | Playwright | API and browser automation |
 | TypeScript | Programming language |
 | REST API | Backend testing |
-| Plane | Application under test |
+| Plane | SaaS application under test |
 | Node.js | Runtime |
-| Git and GitHub | Version control |
-| GitHub Actions | CI automation |
+| GitHub | Source control |
+| GitHub Actions | CI/CD |
+
+## Test Environment
+
+The project uses two real Plane workspaces and three user accounts.
+
+| Workspace | Account | Role |
+|---|---|---|
+| QA Automation Lab | Original account | Owner |
+| QA Automation Lab | Second account | Contributor |
+| QA Tenant Beta | Original account | Owner |
+| QA Tenant Beta | Third account | Guest |
+
+The workspaces contain separate projects and test resources.
 
 ## Architecture
 
@@ -46,8 +57,6 @@ plane-multitenant-qa/
 │
 ├── auth/
 │   └── plane-auth.json
-│
-├── db/
 │
 ├── fixtures/
 │   └── auth.fixture.ts
@@ -67,6 +76,7 @@ plane-multitenant-qa/
 │   ├── rbac-negative.spec.ts
 │   ├── project-membership-lookup.spec.ts
 │   ├── member-management-rbac.spec.ts
+│   ├── cross-workspace-security.spec.ts
 │   ├── auth.setup.spec.ts
 │   ├── smoke.spec.ts
 │   ├── work-items.spec.ts
@@ -79,27 +89,24 @@ plane-multitenant-qa/
 └── README.md
 ```
 
-**Note:** Browser authentication state is stored locally and must not be committed to the repository.
-
 ## Test Coverage
 
 ### 1. API Authentication and Security
 
-- Reject requests without authentication.
+- Reject unauthenticated requests.
 - Reject invalid API keys.
-- Authenticate using valid Owner and Member API keys.
-- Verify authorized project access.
-- Validate unauthorized API requests.
+- Validate Owner and Member authentication.
+- Verify authenticated project access.
 
 ### 2. Work-item API Testing
 
-- List project work items.
-- Create work items through REST API.
+- List work items.
+- Create work items.
 - Retrieve work items by ID.
 - Update work-item priority.
-- Reject work-item creation with an invalid project ID.
+- Reject invalid project requests.
 
-### 3. Resource Access Validation
+### 3. Resource Isolation
 
 - Verify authorized project access.
 - Reject access to random project IDs.
@@ -107,121 +114,101 @@ plane-multitenant-qa/
 - Reject updates to random work-item IDs.
 - Verify returned work items belong to the requested project.
 
-### 4. Role-Based Access Control (RBAC)
+### 4. Role-Based Access Control
 
-Tests use two real Plane accounts:
+- Validate Owner and Contributor authentication.
+- Verify effective project permissions.
+- Verify Owner project-management permissions.
+- Verify Contributor restrictions.
+- Validate permission-grant access.
+- Test project update authorization.
+- Inspect project membership and role information.
 
-| Account | Project relation |
-|---|---|
-| Owner | Admin |
-| Member | Contributor |
+### 5. Cross-Workspace Security
 
-Coverage includes:
+- Verify Member access to the authorized Workspace A project.
+- Reject Member access to the private Workspace B project.
+- Verify Guest access to the authorized Workspace B project.
+- Reject Guest access to the private Workspace A project.
+- Reject cross-workspace work-item retrieval.
+- Reject cross-workspace work-item modifications.
 
-- Validate Owner and Member authentication.
-- Verify both accounts can access the authorized project.
-- Verify Member work-item creation.
-- Validate Owner project-management permissions.
-- Verify Contributor restrictions on project-management permissions.
-- Verify Member cannot access project permission grants.
-- Verify Member cannot update project settings.
-- Validate project membership and effective permissions.
-- Verify Owner permission grants for project-member management.
+These tests validate authorization behavior for the configured accounts and resources. They do not establish exhaustive protection against every possible IDOR vulnerability.
 
-### 5. Negative Authorization Testing
+## Test Execution Results
 
-- Reject unauthorized permission-grant requests.
-- Reject restricted Member operations.
-- Verify expected HTTP 403 responses for forbidden operations.
-- Verify invalid resource requests return expected HTTP 404 responses.
+**Latest local API regression:**
 
-## Test Execution
+| Metric | Result |
+|---|---:|
+| Total tests | 36 |
+| Passed | 36 |
+| Failed | 0 |
+| Execution time | Approximately 1.1 minutes |
 
-### Prerequisites
+TypeScript validation also completed without errors.
 
-- Node.js
-- npm
-- Git
-- Microsoft Edge
-- Plane account
-- Plane API personal access tokens for Owner and Member accounts
-
-### Installation
+## Installation
 
 Clone the repository:
 
 ```bash
 git clone https://github.com/Rahul183269/plane-multitenant-qa.git
-```
-
-Navigate into the project:
-
-```bash
 cd plane-multitenant-qa
-```
-
-Install dependencies:
-
-```bash
 npm install
 ```
 
-### Environment Configuration
+## Environment Configuration
 
-Create a `.env` file in the project root:
+Create a local `.env` file:
 
 ```env
-BASE_URL=https://app.plane.so/qa-automation-lab/projects/dd6c761b-8a7b-4100-a7c5-d90939320dc4/overview/
+BASE_URL=https://app.plane.so
 
 PLANE_API_BASE_URL=https://api.plane.so
-PLANE_WORKSPACE_SLUG=qa-automation-lab
-PLANE_PROJECT_ID=dd6c761b-8a7b-4100-a7c5-d90939320dc4
 
-PLANE_API_KEY=YOUR_OWNER_API_KEY
-PLANE_MEMBER_API_KEY=YOUR_MEMBER_API_KEY
+PLANE_WORKSPACE_SLUG=YOUR_WORKSPACE_A_SLUG
+PLANE_PROJECT_ID=YOUR_WORKSPACE_A_PROJECT_ID
+
+PLANE_B_WORKSPACE_SLUG=YOUR_WORKSPACE_B_SLUG
+PLANE_B_PROJECT_ID=YOUR_WORKSPACE_B_PROJECT_ID
+
+PLANE_API_KEY=YOUR_WORKSPACE_A_OWNER_TOKEN
+PLANE_MEMBER_API_KEY=YOUR_WORKSPACE_A_MEMBER_TOKEN
+
+PLANE_B_OWNER_API_KEY=YOUR_WORKSPACE_B_OWNER_TOKEN
+PLANE_GUEST_API_KEY=YOUR_WORKSPACE_B_GUEST_TOKEN
 ```
 
-Use separate API keys for the Owner and Member accounts.
+Never commit `.env`, API keys, or browser authentication state.
 
-**Security:** Never commit `.env`, API tokens, or browser authentication files to GitHub.
+## Running Tests
 
-### TypeScript Validation
+TypeScript validation:
 
 ```bash
 npx tsc --noEmit
 ```
 
-### Run API Tests
+Full API regression:
 
 ```bash
 npx playwright test --project=api
 ```
 
-### Run Browser Tests
+Cross-workspace security tests:
+
+```bash
+npx playwright test tests/cross-workspace-security.spec.ts --project=api
+```
+
+Browser tests:
 
 ```bash
 npx playwright test --project=msedge
 ```
 
-### Run Individual API Test Suites
-
-```bash
-npx playwright test tests/api-security.spec.ts --project=api
-
-npx playwright test tests/work-items-api.spec.ts --project=api
-
-npx playwright test tests/tenancy-isolation.spec.ts --project=api
-
-npx playwright test tests/rbac-permissions.spec.ts --project=api
-
-npx playwright test tests/rbac-negative.spec.ts --project=api
-
-npx playwright test tests/project-membership-lookup.spec.ts --project=api
-
-npx playwright test tests/member-management-rbac.spec.ts --project=api
-```
-
-### Generate HTML Report
+HTML report:
 
 ```bash
 npx playwright show-report reports/html
@@ -229,79 +216,41 @@ npx playwright show-report reports/html
 
 ## CI/CD Integration
 
-GitHub Actions automatically executes the API regression suite on:
+GitHub Actions executes the API regression workflow on:
 
 - Push to `main`.
 - Pull requests targeting `main`.
 - Manual workflow dispatch.
 
-### Pipeline stages
-
-1. Check out the repository.
-2. Set up Node.js.
-3. Install dependencies.
-4. Validate TypeScript.
-5. Execute the Playwright API test suite.
-6. Upload the HTML test report.
-
-### GitHub Actions Secrets
-
-Configure these repository secrets:
+Required GitHub repository secrets:
 
 - `PLANE_API_KEY`
 - `PLANE_MEMBER_API_KEY`
+- `PLANE_B_OWNER_API_KEY`
+- `PLANE_GUEST_API_KEY`
 
-API keys are passed through GitHub Actions secrets and are not stored directly in the workflow file.
+The workflow validates TypeScript, runs API tests, and uploads the HTML report.
 
-## Latest Test Execution
+## Testing Limitations
 
-**API regression suite — Local execution**
-
-| Test suite | Passed |
-|---|---:|
-| API Security | 4 |
-| Work-item API | 5 |
-| Resource Isolation | 5 |
-| Owner/Member RBAC | 5 |
-| Negative RBAC | 6 |
-| Project Membership Lookup | 1 |
-| Member Management Permissions | 2 |
-| **Total** | **28/28** |
-
-<badge color="success">28/28 passed</badge>
-
-**GitHub Actions CI:** 28 tests passed successfully.
-
-The latest CI run completed the API test suite in approximately 9.7 seconds.
-
-TypeScript validation also passed locally.
-
-## Important Testing Limitations
-
-- The current implementation uses two real accounts within one Plane workspace and the same project.
-- RBAC validation demonstrates differences between Owner and Contributor permissions within that project.
-- Resource isolation tests validate invalid project and work-item IDs. They do not establish cross-tenant IDOR protection.
-- A genuine cross-workspace or cross-tenant isolation test has not yet been implemented.
-- The project-member management tests validate permission grants; actual invite, removal, and role-change operations have not yet been exercised.
-- Database-level validation has not yet been implemented.
-- Admin/Member/Guest behavior across multiple independent tenants remains future work.
+- Validation uses two real workspaces and three accounts.
+- Cross-workspace authorization is tested for the configured projects and accounts.
+- Random resource ID checks do not constitute exhaustive IDOR testing.
+- Member-management permission checks do not exercise every invitation, removal, or role-change endpoint.
+- Database-level validation has not been implemented.
+- Additional Guest and Admin scenarios could expand the permission matrix.
 
 ## Future Improvements
 
-- Create multiple independent tenant workspaces.
-- Implement genuine cross-tenant IDOR tests.
-- Expand RBAC coverage to Admin, Member, and Guest scenarios.
-- Test actual project-member invitation, removal, and role-change operations.
+- Expand cross-workspace IDOR coverage.
+- Add additional role and permission combinations.
 - Add PostgreSQL database validation.
-- Expand UI and API hybrid testing.
+- Expand UI/API hybrid testing.
+- Add security test data management.
 - Improve test reporting and execution metrics.
 
 ## GitHub Repository
 
 https://github.com/Rahul183269/plane-multitenant-qa
 
-## Author
-
-QA Automation Engineering Portfolio Project
-
-**Built with Playwright + TypeScript + REST API + GitHub Actions**
+**Portfolio Project:** SaaS QA Automation using Playwright, TypeScript, REST API Testing, RBAC, and GitHub Actions.
